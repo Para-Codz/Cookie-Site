@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crumb & Craft Bakery | Artisanal Cookies & Crisp Biscuits</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fraunces for warm editorial headings & Plus Jakarta Sans for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cocoa: {
+                            950: '#1D120D',
+                            900: '#2C1B13',
+                            800: '#3E271C',
+                            700: '#583828',
+                            600: '#754C37',
+                        },
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#FAF5EC',
+                            200: '#F3E8D6',
+                            300: '#E6D4B8',
+                        },
+                        caramel: {
+                            400: '#E59A4C',
+                            500: '#D4812E',
+                            600: '#B5661B',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Fraunces', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream-50 text-cocoa-900 font-sans antialiased selection:bg-caramel-500 selection:text-white overflow-x-hidden">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Sticky Navbar -->
+    <header class="sticky top-0 z-40 bg-cream-50/95 backdrop-blur-md border-b border-cream-200 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-cocoa-900 text-cream-50 flex items-center justify-center shadow-sm group-hover:bg-caramel-500 transition-colors duration-300">
+                        <!-- Custom Cookie SVG Icon -->
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/>
+                            <path d="M8.5 8.5v.01"/>
+                            <path d="M16 15.5v.01"/>
+                            <path d="M12 12v.01"/>
+                            <path d="M11 17v.01"/>
+                            <path d="M7 14v.01"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-cocoa-900 block leading-none">Crumb & Craft</span>
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-cocoa-600 font-semibold">Artisanal Bakery</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#menu" class="text-sm font-semibold text-cocoa-800 hover:text-caramel-600 transition-colors">Our Bakes</a>
+                    <a href="#craft" class="text-sm font-semibold text-cocoa-800 hover:text-caramel-600 transition-colors">Our Craft</a>
+                    <a href="#wholesale" class="text-sm font-semibold text-cocoa-800 hover:text-caramel-600 transition-colors">Wholesale & Gifting</a>
+                    <a href="#reviews" class="text-sm font-semibold text-cocoa-800 hover:text-caramel-600 transition-colors">Reviews</a>
+                </nav>
+
+                <!-- Actions: Cart Button & Mobile Menu Toggle -->
+                <div class="flex items-center gap-3">
+                    <a href="#menu" class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold rounded-xl bg-cream-200 text-cocoa-900 hover:bg-cream-300 transition-colors">
+                        Order Box
+                    </a>
+
+                    <!-- Cart Trigger -->
+                    <button id="cart-open-btn" aria-label="Open Shopping Cart" class="relative p-3 rounded-xl bg-cocoa-900 text-cream-50 hover:bg-cocoa-800 transition-all shadow-sm flex items-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span class="hidden sm:inline text-sm font-semibold">Cart</span>
+                        <span id="cart-badge" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-cocoa-950 bg-caramel-400 rounded-full">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-3 rounded-xl text-cocoa-900 hover:bg-cream-200 transition-colors">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cream-50 border-b border-cream-200 px-4 pt-2 pb-6 space-y-2 shadow-lg">
+            <a href="#menu" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-cocoa-900 hover:bg-cream-200">Our Bakes</a>
+            <a href="#craft" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-cocoa-900 hover:bg-cream-200">Our Craft</a>
+            <a href="#wholesale" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-cocoa-900 hover:bg-cream-200">Wholesale & Gifting</a>
+            <a href="#reviews" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-cocoa-900 hover:bg-cream-200">Reviews</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="relative pt-10 pb-20 lg:pt-16 lg:pb-28 overflow-hidden">
+            <!-- Subtle decorative background blob -->
+            <div class="absolute top-0 right-0 -translate-y-12 translate-x-1/4 w-[500px] h-[500px] bg-cream-200/70 rounded-full blur-3xl -z-10"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                    <!-- Left Copy -->
+                    <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-200 border border-cream-300 text-cocoa-800 text-xs font-bold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-caramel-500 animate-pulse"></span>
+                            Baked Fresh Every Morning • Nationwide Delivery
+                        </div>
+
+                        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-cocoa-900 leading-[1.1] tracking-tight">
+                            Golden edges, <span class="italic text-caramel-600">molten centers,</span> and timeless crispness.
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-cocoa-700 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                            From thick, gooey Belgian chocolate chunk cookies to delicate, snap-worthy spiced butter biscuits—crafted in small batches with cultured butter and zero preservatives.
+                        </p>
+
+                        <!-- CTA Buttons -->
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                            <a href="#menu" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-cocoa-900 text-cream-50 font-semibold text-base hover:bg-caramel-600 transition-all duration-300 shadow-md hover:shadow-xl flex items-center justify-center gap-2">
+                                Explore the Bakery
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                            <a href="#wholesale" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white border border-cream-300 text-cocoa-900 font-semibold text-base hover:bg-cream-100 transition-colors flex items-center justify-center gap-2">
+                                Corporate & Wholesale
+                            </a>
+                        </div>
+
+                        <!-- Social Proof Strip -->
+                        <div class="pt-6 border-t border-cream-200 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-sm text-cocoa-700">
+                            <div class="flex items-center gap-1.5">
+                                <div class="flex text-caramel-500">
+                                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                </div>
+                                <span class="font-bold text-cocoa-900">4.9/5</span>
+                                <span>(2,400+ boxes shipped)</span>
+                            </div>
+                            <div class="hidden sm:block text-cream-300">|</div>
+                            <div class="flex items-center gap-2 font-medium">
+                                <i data-lucide="truck" class="w-4 h-4 text-caramel-600"></i>
+                                Free shipping over $45
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Hero Visual -->
+                    <div class="lg:col-span-6 relative">
+                        <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/3] bg-cream-200">
+                            <img 
+                                src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=1200&q=85" 
+                                alt="Stack of freshly baked artisanal chocolate chip cookies" 
+                                onerror="this.onerror=null;this.src='https://placehold.co/800x600/3E271C/FAF5EC?text=Crumb+%26+Craft+Artisanal+Cookies';"
+                                class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                            >
+                            <!-- Floating Badge Card -->
+                            <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-xs bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-lg border border-cream-200 flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-xl bg-caramel-400/20 text-caramel-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="flame" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold uppercase tracking-wider text-caramel-600">Bestseller</p>
+                                    <p class="font-serif font-bold text-cocoa-900 text-sm">Sea Salt Brown Butter Chunk</p>
+                                    <p class="text-xs text-cocoa-600">72% Belgian dark chocolate</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Choose Us / Craftsmanship Highlights -->
+        <section id="craft" class="py-16 bg-cream-100 border-y border-cream-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="bg-white p-7 rounded-2xl border border-cream-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-xl bg-cream-200 text-cocoa-900 flex items-center justify-center mb-5">
+                            <i data-lucide="chef-hat" class="w-6 h-6 text-caramel-600"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-cocoa-900 mb-2">Small-Batch Baked Daily</h3>
+                        <p class="text-sm text-cocoa-700 leading-relaxed">
+                            Every dough is cold-fermented for 36 hours to develop deep caramel notes, then baked to order so your box arrives peak-fresh.
+                        </p>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="bg-white p-7 rounded-2xl border border-cream-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-xl bg-cream-200 text-cocoa-900 flex items-center justify-center mb-5">
+                            <i data-lucide="award" class="w-6 h-6 text-caramel-600"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-cocoa-900 mb-2">Cultured Butter & Belgian Cocoa</h3>
+                        <p class="text-sm text-cocoa-700 leading-relaxed">
+                            We source 84% butterfat European-style butter, Madagascar Bourbon vanilla, and single-origin chocolate couvertures.
+                        </p>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="bg-white p-7 rounded-2xl border border-cream-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-xl bg-cream-200 text-cocoa-900 flex items-center justify-center mb-5">
+                            <i data-lucide="package-check" class="w-6 h-6 text-caramel-600"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-cocoa-900 mb-2">Nationwide & Wholesale Ready</h3>
+                        <p class="text-sm text-cocoa-700 leading-relaxed">
+                            Individually sealed for crispness and flavor protection—perfect for doorstep cravings, luxury gifts, or café counters.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Menu / Products Grid -->
+        <section id="menu" class="py-20 lg:py-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Section Header & Category Filter Tabs -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-caramel-600 block mb-2">The Bakehouse Menu</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cocoa-900">Signature Cookies & Biscuits</h2>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div role="tablist" aria-label="Product categories" class="inline-flex p-1.5 rounded-2xl bg-cream-200/80 border border-cream-300 self-start md:self-auto">
+                        <button data-filter="all" class="filter-btn active px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-cocoa-900 text-cream-50 shadow-sm">
+                            All Bakes
+                        </button>
+                        <button data-filter="cookie" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold text-cocoa-800 hover:text-cocoa-950 transition-all">
+                            Gourmet Cookies
+                        </button>
+                        <button data-filter="biscuit" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold text-cocoa-800 hover:text-cocoa-950 transition-all">
+                            Crisp Biscuits
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Products Grid -->
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Rendered cleanly by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Growth / Wholesale & Corporate Gifting Section -->
+        <section id="wholesale" class="py-20 bg-cocoa-900 text-cream-50 relative overflow-hidden">
+            <!-- Decorative subtle pattern -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#E59A4C 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cocoa-800 border border-cocoa-700 text-caramel-400 text-xs font-bold uppercase tracking-wider">
+                            <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                            Partner & Scale With Us
+                        </div>
+                        <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                            Elevate your café counter or corporate gifting.
+                        </h2>
+                        <p class="text-cream-200 text-base sm:text-lg leading-relaxed max-w-2xl">
+                            As we expand across specialty grocers, boutique hotels, and corporate offices, we offer custom-branded biscuit tins, recurring office snack drops, and wholesale pastry partnerships.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 rounded-lg bg-cocoa-800 text-caramel-400 mt-0.5">
+                                    <i data-lucide="gift" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white text-sm">Custom Branded Tins</h4>
+                                    <p class="text-xs text-cream-300 mt-1">Client appreciation & holiday boxes with personalized notes.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 rounded-lg bg-cocoa-800 text-caramel-400 mt-0.5">
+                                    <i data-lucide="store" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white text-sm">Café & Retail Supply</h4>
+                                    <p class="text-xs text-cream-300 mt-1">Reliable weekly deliveries with high retail margins.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Wholesale Inquiry Card -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-cream-50 text-cocoa-900 p-6 sm:p-8 rounded-3xl shadow-2xl border border-cream-200">
+                            <h3 class="font-serif text-2xl font-bold mb-1">Request a Sample Box</h3>
+                            <p class="text-sm text-cocoa-600 mb-6">Tell us about your business or event and our partnerships team will reach out within 24 hours.</p>
+                            
+                            <form id="wholesale-form" class="space-y-4">
+                                <div>
+                                    <label for="ws-name" class="block text-xs font-bold uppercase tracking-wider text-cocoa-700 mb-1">Full Name</label>
+                                    <input type="text" id="ws-name" required placeholder="Alex Morgan" class="w-full px-4 py-3 rounded-xl bg-white border border-cream-300 text-sm focus:outline-none focus:border-caramel-500">
+                                </div>
+                                <div>
+                                    <label for="ws-email" class="block text-xs font-bold uppercase tracking-wider text-cocoa-700 mb-1">Work Email</label>
+                                    <input type="email" id="ws-email" required placeholder="alex@company.com" class="w-full px-4 py-3 rounded-xl bg-white border border-cream-300 text-sm focus:outline-none focus:border-caramel-500">
+                                </div>
+                                <div>
+                                    <label for="ws-type" class="block text-xs font-bold uppercase tracking-wider text-cocoa-700 mb-1">Inquiry Type</label>
+                                    <select id="ws-type" class="w-full px-4 py-3 rounded-xl bg-white border border-cream-300 text-sm focus:outline-none focus:border-caramel-500">
+                                        <option value="corporate">Corporate Gifting & Events</option>
+                                        <option value="wholesale">Café / Retail Wholesale</option>
+                                        <option value="office">Recurring Office Subscription</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-caramel-500 hover:bg-caramel-600 text-white font-bold text-sm transition-colors shadow-md">
+                                    Request Wholesale Kit
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customer Testimonials -->
+        <section id="reviews" class="py-20 bg-cream-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-caramel-600 block mb-2">Wall of Love</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cocoa-900">Loved by Cookie Purists & Tea Drinkers</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Review 1 -->
+                    <div class="bg-white p-7 rounded-2xl border border-cream-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex text-caramel-500 mb-4">
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            </div>
+                            <p class="text-cocoa-800 text-sm leading-relaxed italic mb-6">
+                                "The Brown Butter Sea Salt Chunk cookie is genuinely life-changing. Crisp golden rim, soft center, and real puddles of dark chocolate. Warmed it for 15 seconds and it tasted straight out of the oven."
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-3 pt-4 border-t border-cream-100">
+                            <div class="w-10 h-10 rounded-full bg-cocoa-900 text-cream-50 font-serif font-bold flex items-center justify-center text-sm">SL</div>
+                            <div>
+                                <p class="text-sm font-bold text-cocoa-900">Sophia Lin</p>
+                                <p class="text-xs text-cocoa-600">Verified Buyer • New York</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review 2 -->
+                    <div class="bg-white p-7 rounded-2xl border border-cream-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex text-caramel-500 mb-4">
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            </div>
+                            <p class="text-cocoa-800 text-sm leading-relaxed italic mb-6">
+                                "We ordered 120 custom-branded tins of their Earl Grey Shortbread & Cardamom Biscuits for our annual client summit. Every single client emailed us asking where we found them!"
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-3 pt-4 border-t border-cream-100">
+                            <div class="w-10 h-10 rounded-full bg-caramel-500 text-white font-serif font-bold flex items-center justify-center text-sm">MR</div>
+                            <div>
+                                <p class="text-sm font-bold text-cocoa-900">Marcus Vance</p>
+                                <p class="text-xs text-cocoa-600">VP of Operations • Studio North</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review 3 -->
+                    <div class="bg-white p-7 rounded-2xl border border-cream-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex text-caramel-500 mb-4">
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            </div>
+                            <p class="text-cocoa-800 text-sm leading-relaxed italic mb-6">
+                                "Finally a bakery that takes biscuits as seriously as cookies! The Honey Oat Digestives have the cleanest snap and pair effortlessly with my morning espresso."
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-3 pt-4 border-t border-cream-100">
+                            <div class="w-10 h-10 rounded-full bg-cocoa-700 text-cream-50 font-serif font-bold flex items-center justify-center text-sm">AK</div>
+                            <div>
+                                <p class="text-sm font-bold text-cocoa-900">Amara K.</p>
+                                <p class="text-xs text-cocoa-600">Verified Subscriber • Chicago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer with Newsletter Signup -->
+    <footer class="bg-cocoa-950 text-cream-200 pt-16 pb-10 border-t border-cocoa-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-cocoa-800">
+                <!-- Brand Info -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-caramel-500 text-white flex items-center justify-center">
+                            <i data-lucide="cookie" class="w-5 h-5"></i>
+                        </div>
+                        <span class="font-serif text-2xl font-bold text-white">Crumb & Craft</span>
+                    </div>
+                    <p class="text-sm text-cream-300 leading-relaxed">
+                        Small-batch artisanal cookies and crisp European-style biscuits baked with cultured butter and real ingredients. Shipped fresh nationwide.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="lg:col-span-2 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-white">Bakehouse</h4>
+                    <ul class="space-y-2 text-sm text-cream-300">
+                        <li><a href="#menu" class="hover:text-caramel-400 transition-colors">Gourmet Cookies</a></li>
+                        <li><a href="#menu" class="hover:text-caramel-400 transition-colors">Crisp Biscuits</a></li>
+                        <li><a href="#craft" class="hover:text-caramel-400 transition-colors">Ingredients</a></li>
+                        <li><a href="#wholesale" class="hover:text-caramel-400 transition-colors">Wholesale</a></li>
+                    </ul>
+                </div>
+
+                <!-- Support -->
+                <div class="lg:col-span-2 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-white">Company</h4>
+                    <ul class="space-y-2 text-sm text-cream-300">
+                        <li><a href="#reviews" class="hover:text-caramel-400 transition-colors">Customer Stories</a></li>
+                        <li><a href="#wholesale" class="hover:text-caramel-400 transition-colors">Corporate Gifting</a></li>
+                        <li><a href="#menu" class="hover:text-caramel-400 transition-colors">Shipping & Freshness</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter Signup -->
+                <div class="lg:col-span-4 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-white">Join the Cookie Club</h4>
+                    <p class="text-sm text-cream-300">Get 15% off your first box plus early access to limited seasonal drops.</p>
+                    <form id="newsletter-form" class="flex flex-col sm:flex-row gap-2 pt-1">
+                        <input type="email" id="newsletter-email" required placeholder="Enter your email" class="flex-1 px-4 py-3 rounded-xl bg-cocoa-900 border border-cocoa-700 text-white placeholder-cream-300/60 text-sm focus:outline-none focus:border-caramel-400">
+                        <button type="submit" class="px-5 py-3 rounded-xl bg-caramel-500 hover:bg-caramel-600 text-white font-bold text-sm transition-colors shrink-0">
+                            Join
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-cream-300/70">
+                <p>&copy; 2026 Crumb & Craft Bakery Co. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <span>Baked with 100% Cultured Butter</span>
+                    <span>•</span>
+                    <span>Nationwide Shipping</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Slide-Over Interactive Shopping Cart Drawer -->
+    <div id="cart-drawer-backdrop" class="fixed inset-0 bg-cocoa-950/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
+    
+    <aside id="cart-drawer" aria-label="Shopping Cart" class="fixed top-0 right-0 h-full w-full max-w-md bg-cream-50 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-6 border-b border-cream-200 flex items-center justify-between bg-white">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-caramel-600"></i>
+                <h2 class="font-serif text-xl font-bold text-cocoa-900">Your Bakery Box</h2>
+            </div>
+            <button id="cart-close-btn" aria-label="Close Cart" class="p-2 rounded-xl text-cocoa-600 hover:bg-cream-200 hover:text-cocoa-900 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Free Shipping Progress Bar -->
+        <div class="px-6 py-3 bg-cream-100 border-b border-cream-200">
+            <p id="shipping-msg" class="text-xs font-semibold text-cocoa-800 mb-1.5">Add $45.00 more for FREE nationwide shipping!</p>
+            <div class="w-full h-2 bg-cream-200 rounded-full overflow-hidden">
+                <div id="shipping-bar" class="h-full bg-caramel-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Drawer Footer / Checkout -->
+        <div id="cart-footer" class="p-6 border-t border-cream-200 bg-white space-y-4">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-cocoa-600">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal" class="font-semibold text-cocoa-900">$0.00</span>
+                </div>
+                <div class="flex justify-between text-cocoa-600">
+                    <span>Shipping</span>
+                    <span id="cart-shipping" class="font-semibold text-cocoa-900">$6.50</span>
+                </div>
+                <div class="flex justify-between text-base font-bold text-cocoa-900 pt-2 border-t border-cream-100">
+                    <span>Estimated Total</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+            </div>
+
+            <button id="checkout-btn" class="w-full py-4 px-6 rounded-xl bg-cocoa-900 hover:bg-caramel-600 disabled:bg-cream-300 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors shadow-md flex items-center justify-center gap-2">
+                <span>Proceed to Checkout</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Vanilla JavaScript Application Logic -->
+    <script>
+        // Product Catalog Data (Curated Cookies & Crisp Biscuits)
+        const products = [
+            {
+                id: 'brown-butter-chunk',
+                name: 'Brown Butter Sea Salt Chunk',
+                category: 'cookie',
+                categoryLabel: 'Gourmet Cookie',
+                price: 18.00,
+                unit: 'Box of 4',
+                badge: 'Bestseller',
+                description: 'Nutty browned cultured butter dough loaded with 72% Belgian dark chocolate chunks and flaky Maldon sea salt.',
+                image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'earl-grey-shortbread',
+                name: 'Earl Grey & Vanilla Shortbread',
+                category: 'biscuit',
+                categoryLabel: 'Crisp Biscuit',
+                price: 16.00,
+                unit: 'Tin of 12',
+                badge: 'Tea Pairing',
+                description: 'Delicate, melt-in-your-mouth Scottish-style butter biscuits infused with bergamot tea leaves and Madagascar vanilla.',
+                image: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'double-fudge-espresso',
+                name: 'Double Cocoa Espresso Melt',
+                category: 'cookie',
+                categoryLabel: 'Gourmet Cookie',
+                price: 19.00,
+                unit: 'Box of 4',
+                badge: 'Rich & Gooey',
+                description: 'Dutch-processed dark cocoa dough spiked with freshly ground espresso roast and molten milk chocolate cores.',
+                image: 'https://images.unsplash.com/photo-1618923850107-d1a234d7a73a?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'honey-oat-digestive',
+                name: 'Wildflower Honey & Oat Digestive',
+                category: 'biscuit',
+                categoryLabel: 'Crisp Biscuit',
+                price: 15.00,
+                unit: 'Pack of 14',
+                badge: 'Crisp Snap',
+                description: 'Stone-ground whole wheat and toasted rolled oats baked with wildflower honey for a hearty, golden crunch.',
+                image: 'https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'pistachio-white-choc',
+                name: 'Roasted Pistachio & White Velvet',
+                category: 'cookie',
+                categoryLabel: 'Gourmet Cookie',
+                price: 20.00,
+                unit: 'Box of 4',
+                badge: 'Limited Batch',
+                description: 'Soft-baked brown sugar cookie studded with Sicilian roasted pistachios and caramelized white chocolate.',
+                image: 'https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'spiced-speculoos-biscuit',
+                name: 'Caramelized Cinnamon Speculoos',
+                category: 'biscuit',
+                categoryLabel: 'Crisp Biscuit',
+                price: 16.50,
+                unit: 'Tin of 14',
+                badge: 'Artisan Classic',
+                description: 'Crisp Belgian-inspired spiced biscuits crafted with dark muscovado sugar, Ceylon cinnamon, and nutmeg.',
+                image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        // State Management
+        let cart = [];
+        let activeFilter = 'all';
+        const FREE_SHIPPING_THRESHOLD = 45.00;
+        const FLAT_SHIPPING_RATE = 6.50;
+
+        // DOM Elements
+        const productsGrid = document.getElementById('products-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartBackdrop = document.getElementById('cart-drawer-backdrop');
+        const cartOpenBtn = document.getElementById('cart-open-btn');
+        const cartCloseBtn = document.getElementById('cart-close-btn');
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const cartBadge = document.getElementById('cart-badge');
+        const cartSubtotalEl = document.getElementById('cart-subtotal');
+        const cartShippingEl = document.getElementById('cart-shipping');
+        const cartTotalEl = document.getElementById('cart-total');
+        const shippingMsgEl = document.getElementById('shipping-msg');
+        const shippingBarEl = document.getElementById('shipping-bar');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        // Render Product Cards
+        function renderProducts(filter = 'all') {
+            const filtered = filter === 'all' 
+                ? products 
+                : products.filter(item => item.category === filter);
+
+            productsGrid.innerHTML = filtered.map(product => `
+                <article class="group bg-white rounded-3xl border border-cream-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
+                    <div class="relative aspect-[4/3] overflow-hidden bg-cream-200">
+                        <img 
+                            src="${product.image}" 
+                            alt="${product.name}"
+                            onerror="this.onerror=null;this.src='https://placehold.co/600x450/3E271C/FAF5EC?text=${encodeURIComponent(product.name)}';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <div class="absolute top-3.5 left-3.5 flex gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cocoa-900/90 text-cream-50 backdrop-blur-sm">
+                                ${product.badge}
+                            </span>
+                        </div>
+                        <span class="absolute bottom-3.5 right-3.5 px-3 py-1 rounded-lg text-xs font-semibold bg-white/95 text-cocoa-800 shadow-sm">
+                            ${product.unit}
+                        </span>
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-caramel-600">${product.categoryLabel}</span>
+                            <div class="flex justify-between items-start gap-2 mt-1 mb-2">
+                                <h3 class="font-serif text-xl font-bold text-cocoa-900 group-hover:text-caramel-600 transition-colors">${product.name}</h3>
+                                <span class="font-bold text-lg text-cocoa-900 shrink-0">$${product.price.toFixed(2)}</span>
+                            </div>
+                            <p class="text-sm text-cocoa-600 leading-relaxed mb-6">${product.description}</p>
+                        </div>
+
+                        <button 
+                            onclick="addToCart('${product.id}')"
+                            class="w-full py-3.5 px-5 rounded-xl bg-cream-100 hover:bg-cocoa-900 text-cocoa-900 hover:text-cream-50 font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 border border-cream-300 hover:border-cocoa-900"
+                        >
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Add to Box
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+
+            // Re-initialize Lucide icons for newly injected DOM elements
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        // Category Filter Interaction
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-cocoa-900', 'text-cream-50', 'shadow-sm');
+                    b.classList.add('text-cocoa-800');
+                });
+                btn.classList.add('bg-cocoa-900', 'text-cream-50', 'shadow-sm');
+                btn.classList.remove('text-cocoa-800');
+
+                activeFilter = btn.dataset.filter;
+                renderProducts(activeFilter);
+            });
+        });
+
+        // Cart Operations
+        window.addToCart = function(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCartUI();
+            showToast(`Added "${product.name}" to your box`);
+        };
+
+        window.updateQuantity = function(productId, delta) {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+            if (itemIndex === -1) return;
+
+            cart[itemIndex].quantity += delta;
+            if (cart[itemIndex].quantity <= 0) {
+                cart.splice(itemIndex, 1);
+            }
+            updateCartUI();
+        };
+
+        window.removeFromCart = function(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+        };
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Update Badge
+            cartBadge.textContent = totalItems;
+
+            // Update Free Shipping Progress
+            const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+            const progressPct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+            shippingBarEl.style.width = `${progressPct}%`;
+
+            if (subtotal >= FREE_SHIPPING_THRESHOLD && subtotal > 0) {
+                shippingMsgEl.innerHTML = `<span class="text-caramel-600 font-bold">Congrats!</span> You've unlocked FREE nationwide shipping.`;
+            } else {
+                shippingMsgEl.textContent = `Add $${remaining.toFixed(2)} more for FREE nationwide shipping!`;
+            }
+
+            // Render Cart Items
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-cream-200 text-cocoa-600 flex items-center justify-center mb-4">
+                            <i data-lucide="cookie" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="font-serif text-lg font-bold text-cocoa-900">Your bakery box is empty</h3>
+                        <p class="text-sm text-cocoa-600 mt-1 max-w-xs">Explore our small-batch cookies and crisp biscuits to start building your custom box.</p>
+                        <button onclick="closeCart()" class="mt-6 px-6 py-2.5 rounded-xl bg-cocoa-900 text-cream-50 text-sm font-semibold hover:bg-caramel-600 transition-colors">
+                            Browse Bakes
+                        </button>
+                    </div>
+                `;
+                cartSubtotalEl.textContent = '$0.00';
+                cartShippingEl.textContent = '$0.00';
+                cartTotalEl.textContent = '$0.00';
+                checkoutBtn.disabled = true;
+            } else {
+                cartItemsContainer.innerHTML = cart.map(item => `
+                    <div class="flex gap-4 p-3.5 rounded-2xl bg-white border border-cream-200 shadow-sm">
+                        <img 
+                            src="${item.image}" 
+                            alt="${item.name}" 
+                            onerror="this.onerror=null;this.src='https://placehold.co/150x150/3E271C/FAF5EC?text=Bake';"
+                            class="w-20 h-20 rounded-xl object-cover shrink-0 bg-cream-200"
+                        >
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-start gap-2">
+                                <h4 class="font-serif font-bold text-sm text-cocoa-900 truncate">${item.name}</h4>
+                                <button onclick="removeFromCart('${item.id}')" aria-label="Remove item" class="text-cocoa-500 hover:text-red-600 transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-cocoa-600 mt-0.5">${item.unit} • $${item.price.toFixed(2)}</p>
+
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="inline-flex items-center rounded-lg border border-cream-300 bg-cream-50">
+                                    <button onclick="updateQuantity('${item.id}', -1)" aria-label="Decrease quantity" class="px-2.5 py-1 text-cocoa-800 hover:bg-cream-200 rounded-l-lg font-bold">-</button>
+                                    <span class="px-3 py-1 text-xs font-bold text-cocoa-900">${item.quantity}</span>
+                                    <button onclick="updateQuantity('${item.id}', 1)" aria-label="Increase quantity" class="px-2.5 py-1 text-cocoa-800 hover:bg-cream-200 rounded-r-lg font-bold">+</button>
+                                </div>
+                                <span class="font-bold text-sm text-cocoa-900">$${(item.price * item.quantity).toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_RATE;
+                const total = subtotal + shipping;
+
+                cartSubtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+                cartShippingEl.textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
+                cartTotalEl.textContent = `$${total.toFixed(2)}`;
+                checkoutBtn.disabled = false;
+            }
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        // Cart Drawer Open / Close Controls
+        function openCart() {
+            cartBackdrop.classList.remove('hidden');
+            setTimeout(() => {
+                cartBackdrop.classList.remove('opacity-0');
+                cartDrawer.classList.remove('translate-x-full');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        window.closeCart = function() {
+            cartBackdrop.classList.add('opacity-0');
+            cartDrawer.classList.add('translate-x-full');
+            setTimeout(() => {
+                cartBackdrop.classList.add('hidden');
+            }, 300);
+            document.body.style.overflow = '';
+        };
+
+        cartOpenBtn.addEventListener('click', openCart);
+        cartCloseBtn.addEventListener('click', closeCart);
+        cartBackdrop.addEventListener('click', closeCart);
+
+        // Simulated Checkout Flow
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) return;
+            const total = cartTotalEl.textContent;
+            cart = [];
+            updateCartUI();
+            closeCart();
+            showToast(`Order confirmed (${total})! Fresh batch queued for baking.`);
+        });
+
+        // Mobile Navigation Toggle
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Form Submissions (Wholesale & Newsletter)
+        document.getElementById('wholesale-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('ws-name').value;
+            e.target.reset();
+            showToast(`Thank you, ${name}! Our partnerships team will email your sample kit details.`);
+        });
+
+        document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('newsletter-email').value;
+            e.target.reset();
+            showToast(`Welcome to the Cookie Club! 15% off code sent to ${email}.`);
+        });
+
+        // Custom Non-Blocking Toast Notification Helper
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-cocoa-900 text-cream-50 shadow-xl border border-cocoa-700 text-sm font-medium transform transition-all duration-300 translate-y-4 opacity-0 max-w-sm';
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-caramel-400 shrink-0"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Initialize Page
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts('all');
+            updateCartUI();
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
